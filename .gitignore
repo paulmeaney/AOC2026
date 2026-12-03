@@ -1,3 +1,4 @@
 day_*dataset.txt
+day_*test.txt
 .env
 *.swp

@@ -1,6 +1,5 @@
 import sys;
 
-
 def file_dataset_to_string_list(filename):
         with open(filename) as f:
             filedata_s = f.read().splitlines()
@@ -56,6 +55,76 @@ def day_one():
     print("Answer is ", bottom_three_mult)
 
 
+def encode_day_two_colors(color_code):
+    encoded_color = 0
+    match color_code:
+        case "r":
+            encoded_color = 1
+        case "o":
+            encoded_color = 2
+        case "y":
+            encoded_color = 3
+        case "g":
+            encoded_color = 4
+        case "b":
+            encoded_color = 5
+        case "v":
+            encoded_color = 6
+        case _:
+            print("Unknown color code in sequence! code: ", color_code)
+    return encoded_color
+
+
+def count_next_hop_day_two(current_color, next_color):
+    curr_c = encode_day_two_colors(current_color)
+    next_c = encode_day_two_colors(next_color)
+
+    hop_count_x = next_c - curr_c
+    if (hop_count_x == 0):
+        hop_count = 6
+    elif (hop_count_x < 0):
+        hop_count = hop_count_x + 6
+    else:
+        hop_count = hop_count_x
+
+    return hop_count
+
+
+def day_two_sort_dataset_for_max_hops(dataset_s):
+    dataset_l = list(dataset_s)
+    return sorted(dataset_l, key=sorting_keys_for_day_two_dataset, reverse=True)
+    
+
+def sorting_keys_for_day_two_dataset(color):
+    if color == "r":
+        return 7
+    return encode_day_two_colors(color)
+
+
+def day_two():
+    print("Read File for day two")
+    dataset = file_dataset_to_string_list("day_two_dataset.txt")[0]
+    
+    accu_hops = 0
+    current_color = "r"
+    for color in dataset:
+        accu_hops = accu_hops + count_next_hop_day_two(current_color, color)
+        current_color = color
+
+
+    print("accumalated hops is: ", accu_hops)
+
+    print("Part 2, maximum hops")
+    dataset_m = day_two_sort_dataset_for_max_hops(dataset)
+
+    accu_hops = 0
+    current_color = "r"
+    for color in dataset_m:
+        accu_hops = accu_hops + count_next_hop_day_two(current_color, color)
+        current_color = color
+
+    print("Longest hop answer: ", accu_hops)
+
 
 def main():
     print("Welcome to Advent of Code 2026")
@@ -71,6 +140,10 @@ def main():
         case 1:
             print("Commencing Day 1")
             day_one()
+
+        case 2:
+            print("Commencing Day 2")
+            day_two()
         case _:
             if aoc_day == 0:
                 print("You didn't pass in the day as an arg")
