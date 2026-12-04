@@ -1,5 +1,9 @@
 import sys;
 
+def aoc_print(msg):
+    if dbg:
+        print(msg)
+
 def file_dataset_to_string_list(filename):
         with open(filename) as f:
             filedata_s = f.read().splitlines()
@@ -126,6 +130,140 @@ def day_two():
     print("Longest hop answer: ", accu_hops)
 
 
+def build_set_of_coordinates(match_marker, dataset):
+    c_set = set()
+    for y in range(0,len(dataset)):
+        for x in range(0,len(dataset[y])):
+            if (dataset[y][x] == match_marker):
+                c_set.add((x,y))
+
+
+    return c_set
+
+def d3_find_next_point(point, sorted_dataset, x_boundary):
+    #Search along the x axis. Y is static and x ++
+    limit = x_boundary + 1
+    start = point[0] + 1
+    y = point[1]
+
+    for x in range(start, limit):
+        if (x, y) in sorted_dataset:
+            return (x,y)
+
+    return (-1,-1)
+
+
+def d3_2_find_all_points(point, sorted_dataset, x_boundary, y_boundary):
+    x_lim = x_boundary + 1
+    y_lim = y_boundary + 1
+     
+    x_start = point[0] + 1
+    y_start = point[1] + 1
+
+    points = []
+
+    for y in range (y_start, y_lim):
+        for x in range (x_start, x_lim): ##sweep
+            if (x,y) in sorted_dataset:
+                points.append((x,y))
+
+    return points
+
+
+def d3_calculate_corner_points_of_square(a, b):
+    x_dist = b[0] - a[0]
+    transform_v = ((0,0), (0,x_dist), (x_dist,0), (x_dist,x_dist))
+    corners = set()
+    for v in transform_v:
+        corners.add((a[0]+v[0], a[1]+v[1]))
+
+    #print("Corners For point ", a, " and ", b, " are ", corners)
+
+    return corners
+
+def d_calculate_corner_points_rotated_square(a, b):
+    x_dist =  b[0] - a[0]  #3
+    y_dist =  b[1] - a[1]  #1
+
+    transform_v = ((0,0), (x_dist, y_dist), (-y_dist, x_dist), (-x_dist, -y_dist))
+
+    corners = []
+    corners.append((a[0]+transform_v[0][0], a[1]+transform_v[0][1]))
+    for i in range(1,4):
+        c = (corners[-1][0] + transform_v[i][0], corners[-1][1]+transform_v[i][1])
+        corners.append(c)
+
+    return corners
+
+def d3_match_shape(points, dataset):
+    for point in points:
+        if point not in dataset:
+            return False
+    return True
+
+def day_three():
+    print("Day three start. Building the set of tree co-ordinates...")
+    dataset_r = file_dataset_to_string_list("day_three_dataset.txt")
+    h = 0
+    c = 0
+    for line in dataset_r:
+        for char in line:
+            c +=1
+            if char == "#":
+                h += 1
+
+    print("total chars is", c)
+    print("total trees is", h)
+
+    tree_coordinates = build_set_of_coordinates("#", dataset_r)
+    sorted_dataset = sorted(tree_coordinates, key=lambda point: (point[1], point[0]))
+    treecount = len(sorted_dataset)
+
+
+
+    #boundary = sorted_dataset[-1][0]
+    #********************************
+    # this calculation of boundary introduced a sneaky bug.
+    # The intet was to find the X axis boundary (the largest index on the cooridinate's x)
+    # Lazily selected sorted_dataset[-1][0] which was the last tree's corrdinate's x
+    # What this did was select the x coordinate of the tree in the last row (y)
+    # Any data set with a tree in the last row last column would pass correctly
+    # The test set did not have a tree here, so it would cut out a portion of the forest's trees
+    # The fix is to use len(dataset_r[0]) this will get the max x value of the first row
+    boundary = len(dataset_r[0])
+    count = 0
+
+    print("boundary:", boundary)
+
+    for tree in sorted_dataset:
+        tree_n = d3_find_next_point(tree, sorted_dataset, boundary)
+        while tree_n != (-1,-1):
+            tree_points = d3_calculate_corner_points_of_square(tree, tree_n)
+            if d3_match_shape(tree_points, sorted_dataset):
+                count += 1
+            tree_n = d3_find_next_point(tree_n, sorted_dataset, boundary)
+
+    print("Square count is ", count)
+
+    boundary_x = len(dataset_r[0])
+    boundary_y = len(dataset_r)
+
+    print("Boundary X:", boundary_x, "Boundary y:", boundary_y)
+
+    count_diag = 0
+    for tree in sorted_dataset: # Its sorted by row so we only need to search space where x and y are larger
+        point_a = (tree[0], tree[1])
+
+
+        all_possible_next_point = d3_2_find_all_points(point_a, sorted_dataset, boundary_x, boundary_y)
+        for point_b in all_possible_next_point:
+            test_points = d_calculate_corner_points_rotated_square(point_a, point_b)
+            if d3_match_shape(test_points, sorted_dataset):
+                count_diag += 1
+            
+    print("diagonal count is:", count_diag)
+    
+
 def main():
     print("Welcome to Advent of Code 2026")
     if len(sys.argv) > 1:
@@ -144,6 +282,9 @@ def main():
         case 2:
             print("Commencing Day 2")
             day_two()
+        case 3:
+            print("Commencing Day 3")
+            day_three()
         case _:
             if aoc_day == 0:
                 print("You didn't pass in the day as an arg")
