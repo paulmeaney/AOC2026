@@ -1,29 +1,11 @@
 import sys;
-
+from day_four import day_four
+from aoc_common import file_dataset_to_string_list, convert_string_list_to_integer_list, get_dict_of_data_occurences
 def aoc_print(msg):
     if dbg:
         print(msg)
 
-def file_dataset_to_string_list(filename):
-        with open(filename) as f:
-            filedata_s = f.read().splitlines()
-        return filedata_s
 
-def convert_string_list_to_integer_list(string_list):
-    data_i = []
-    for data_s in string_list:
-        data_i.append(int(data_s))
-    return data_i
-
-def get_dict_of_data_occurences(dataset_list):
-    dataset_occ = {}
-    for data in dataset_list:
-        if (data in dataset_occ):
-            dataset_occ[data] = dataset_occ.get(data) + 1
-        else:
-            dataset_occ[data] = 1
-
-    return dataset_occ
 
 
 def day_one():
@@ -285,6 +267,10 @@ def main():
         case 3:
             print("Commencing Day 3")
             day_three()
+        case 4:
+            print("Commencing Day 4")
+            day_four()
+
         case _:
             if aoc_day == 0:
                 print("You didn't pass in the day as an arg")
