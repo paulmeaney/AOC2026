@@ -2,6 +2,7 @@ import sys;
 from day_four import day_four
 from aoc_common import file_dataset_to_string_list, convert_string_list_to_integer_list, get_dict_of_data_occurences
 from day_five import day_five
+from day_six import day_six
 def aoc_print(msg):
     if dbg:
         print(msg)
@@ -274,6 +275,9 @@ def main():
         case 5:
             print("Commencing Day 5")
             day_five()
+        case 6:
+            print("Commencing Day 6")
+            day_six()
         case _:
             if aoc_day == 0:
                 print("You didn't pass in the day as an arg")
